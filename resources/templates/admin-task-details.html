@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task Details | WorkNest</title>
+
+  <!-- TailwindCSS + FontAwesome -->
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <style>
+    body {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6, #ec4899);
+      background-size: 300% 300%;
+      animation: gradient-animation 12s ease infinite;
+    }
+    @keyframes gradient-animation {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      transition: all 0.3s ease;
+      animation: fadeInUp 0.6s ease forwards;
+    }
+    .glass-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .btn {
+      transition: all 0.3s ease;
+    }
+    .btn:hover {
+      transform: translateY(-2px) scale(1.03);
+    }
+    .loader {
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-top: 3px solid #fff;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      animation: spin 0.8s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body class="text-gray-100 min-h-screen flex flex-col">
+
+<!-- Navbar -->
+<header class="bg-white bg-opacity-10 backdrop-blur-md shadow-lg">
+  <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+    <a href="/admin/dashboard" class="flex items-center space-x-2 text-white text-2xl font-bold hover:scale-105 transition">
+      <i class="fa-solid fa-briefcase"></i> <span>WorkNest Admin</span>
+    </a>
+    <nav class="space-x-6 text-white font-medium">
+      <a href="/admin/dashboard" class="hover:text-pink-300 transition">Dashboard</a>
+      <a href="/admin/users" class="hover:text-pink-300 transition">Manage Users</a>
+      <a href="/admin/groups" class="hover:text-pink-300 transition">Groups</a>
+      <a href="/logout" class="hover:text-pink-300 transition"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+    </nav>
+  </div>
+</header>
+
+<!-- Breadcrumb -->
+<div class="max-w-7xl mx-auto px-4 mt-6 animate-fadeIn">
+  <nav class="text-sm text-gray-200">
+    <a href="/admin/dashboard" class="hover:underline">Dashboard</a> /
+    <a href="/admin/tasks" class="hover:underline">Tasks</a> /
+    <span class="text-pink-300 font-semibold">Task Details</span>
+  </nav>
+</div>
+
+<!-- Task Details -->
+<main class="flex-grow">
+  <div class="max-w-4xl mx-auto px-4 py-10">
+    <div class="glass-card shadow-xl">
+      <h1 class="text-3xl font-bold mb-6 text-pink-200 flex items-center space-x-2">
+        <i class="fa-solid fa-tasks"></i> <span>Task Details</span>
+      </h1>
+
+      <!-- Info Section -->
+      <div class="space-y-3 mb-6">
+        <p><strong>Title:</strong> <span th:text="${task.title}"></span></p>
+        <p><strong>Description:</strong> <span th:text="${task.description}"></span></p>
+        <p><strong>Status:</strong>
+          <span class="px-2 py-1 rounded text-sm bg-purple-500" th:text="${task.status}"></span>
+        </p>
+        <p><strong>Start Date:</strong> <span th:text="${task.startDate}"></span></p>
+        <p><strong>Due Date:</strong> <span th:text="${task.dueDate}"></span></p>
+        <p><strong>Assignee:</strong> <span th:text="${task.assignee.username}"></span></p>
+      </div>
+
+      <!-- Update Status -->
+      <form th:action="@{/admin/tasks/{id}/status(id=${task.id})}" method="post" class="mb-6 space-y-3">
+        <label for="status" class="block text-sm font-medium">Update Status</label>
+        <select name="status" id="status" class="rounded-md text-black px-3 py-2 w-full">
+          <option value="PENDING">Pending</option>
+          <option value="IN_PROGRESS">In Progress</option>
+          <option value="COMPLETED">Completed</option>
+          <option value="DELAYED">Delayed</option>
+        </select>
+        <button type="submit" class="btn bg-gradient-to-r from-indigo-500 to-pink-500 px-4 py-2 rounded-lg shadow-md flex items-center space-x-2">
+          <i class="fa-solid fa-pen-to-square"></i> <span>Update</span>
+        </button>
+      </form>
+
+      <!-- Freeze / Restore -->
+      <div class="flex space-x-4">
+        <form th:action="@{/admin/tasks/{id}/freeze(id=${task.id})}" method="post">
+          <button type="submit" class="btn bg-red-500 hover:bg-red-600 px-4 py-2 rounded-lg flex items-center space-x-2">
+            <i class="fa-solid fa-snowflake"></i> <span>Freeze</span>
+          </button>
+        </form>
+        <form th:action="@{/admin/tasks/{id}/restore(id=${task.id})}" method="post">
+          <button type="submit" class="btn bg-green-500 hover:bg-green-600 px-4 py-2 rounded-lg flex items-center space-x-2">
+            <i class="fa-solid fa-rotate-right"></i> <span>Restore</span>
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<!-- Footer -->
+<footer class="bg-white bg-opacity-10 backdrop-blur-md py-4 text-center text-gray-200 mt-auto">
+  <p>&copy; 2025 WorkNest. All rights reserved.</p>
+</footer>
+
+</body>
+</html>
